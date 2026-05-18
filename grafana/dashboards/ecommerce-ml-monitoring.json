@@ -1,0 +1,137 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": "ClickHouse",
+      "fieldConfig": { "defaults": {} },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": {},
+      "targets": [
+        {
+          "datasource": "ClickHouse",
+          "rawSql": "SELECT invoice_date AS time, count() AS orders FROM default.orders GROUP BY time ORDER BY time",
+          "refId": "A"
+        }
+      ],
+      "title": "Order Stream",
+      "type": "timeseries",
+      "alert": {
+        "conditions": [
+          {
+            "evaluator": { "params": [1], "type": "lt" },
+            "operator": { "type": "and" },
+            "query": { "params": ["A"] },
+            "reducer": { "params": [], "type": "last" },
+            "type": "query"
+          }
+        ],
+        "executionErrorState": "keep_state",
+        "for": "5m",
+        "frequency": "1m",
+        "handler": 1,
+        "name": "No orders alert",
+        "noDataState": "no_data",
+        "notifications": []
+      }
+    },
+    {
+      "datasource": "ClickHouse",
+      "fieldConfig": { "defaults": {} },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "displayLabels": true },
+      "targets": [
+        {
+          "datasource": "ClickHouse",
+          "rawSql": "SELECT country, count() AS cnt FROM default.orders GROUP BY country",
+          "refId": "A"
+        }
+      ],
+      "title": "Revenue by Country",
+      "type": "piechart"
+    },
+    {
+      "datasource": "ClickHouse",
+      "fieldConfig": { "defaults": {} },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "options": {},
+      "targets": [
+        {
+          "datasource": "ClickHouse",
+          "rawSql": "SELECT toString(hour) AS hour, avg(revenue) AS avg_rev FROM default.orders GROUP BY hour ORDER BY hour",
+          "refId": "A"
+        }
+      ],
+      "title": "Avg Revenue by Hour",
+      "type": "barchart"
+    },
+    {
+      "datasource": "ClickHouse",
+      "fieldConfig": { "defaults": {} },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 8 },
+      "id": 4,
+      "options": {},
+      "targets": [
+        {
+          "datasource": "ClickHouse",
+          "rawSql": "SELECT train_time, rmse FROM default.model_metrics ORDER BY train_time DESC LIMIT 20",
+          "refId": "A"
+        }
+      ],
+      "title": "Model RMSE",
+      "type": "timeseries",
+      "alert": {
+        "conditions": [
+          {
+            "evaluator": { "params": [1000], "type": "gt" },
+            "operator": { "type": "and" },
+            "query": { "params": ["A"] },
+            "reducer": { "params": [], "type": "last" },
+            "type": "query"
+          }
+        ],
+        "executionErrorState": "keep_state",
+        "for": "5m",
+        "frequency": "1m",
+        "handler": 1,
+        "name": "High RMSE alert",
+        "noDataState": "no_data",
+        "notifications": []
+      }
+    },
+    {
+      "datasource": "ClickHouse",
+      "fieldConfig": { "defaults": {} },
+      "gridPos": { "h": 6, "w": 12, "x": 0, "y": 16 },
+      "id": 5,
+      "options": {},
+      "targets": [
+        {
+          "datasource": "ClickHouse",
+          "rawSql": "SELECT * FROM default.model_coeffs ORDER BY train_time DESC LIMIT 1",
+          "refId": "A"
+        }
+      ],
+      "title": "Latest Model Coefficients",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["ecommerce", "ml"],
+  "templating": { "list": [] },
+  "time": { "from": "now-7d", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "E-Commerce ML Monitoring",
+  "version": 0
+}

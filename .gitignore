@@ -1,0 +1,14 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+
+# Отчёт и служебное
+report/
+*.log
+
+# Временные файлы
+tmp/

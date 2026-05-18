@@ -1,0 +1,47 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: ML Alerts
+    folderUid: ml-alerts
+    interval: 1m
+    rules:
+      - uid: no-orders-alert
+        title: No orders alert
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: PDEE91DDB90597936
+            model:
+              rawSql: "SELECT count() AS orders FROM default.orders WHERE invoice_date > now() - INTERVAL 5 MINUTE"
+              format: table
+        noDataState: Alerting
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "No orders in the last 5 minutes"
+        labels: {}
+        isPaused: false
+
+      - uid: high-rmse-alert
+        title: High RMSE alert
+        condition: A
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: PDEE91DDB90597936
+            model:
+              rawSql: "SELECT train_time AS time, rmse FROM default.model_metrics ORDER BY train_time DESC"
+              format: table
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "RMSE is above 1000"
+        labels: {}
+        isPaused: false
